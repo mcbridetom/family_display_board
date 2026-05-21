@@ -1,0 +1,25 @@
+{
+    "weather": {
+        "location": {
+            "lat": 47.1771,
+            "long": -122.1865
+        },
+        "refreshInterval": 1800000
+    },
+    "photos": {
+        "interval": 90000,
+        "albumUrl": "https://photos.app.goo.gl/....."
+    },
+    "calendars": [
+        {
+            "name": "Ava",
+            "url": "https://outlook.office365.com/......ics",
+            "color": "#FFA500"
+        },
+        {
+            "name": "McLittles",
+            "url": "https://calendar.google.com/calendar/ical/......ics",
+            "color": "#228B22"
+        }
+    ]
+}
