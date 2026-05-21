@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS START --- */
+        :root {
+            --bg-overlay: rgba(0, 0, 0, 0.4);
+            --panel-bg: rgba(0, 0, 0, 0.6);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --font-family: 'Inter', sans-serif;
+            --accent-color: #00d1ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background-color: #222;
+        }
+
+        #background-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: -2;
+            transition: background-image 1s ease-in-out;
+            background-color: #000;
+        }
+
+        #overlay-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.7) 100%);
+            z-index: -1;
+        }
+
+        #app {
+            display: grid;
+            grid-template-rows: 1fr auto auto;
+            height: 100%;
+            padding: 3rem;
+            gap: 2rem;
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        #clock-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #time-wrapper {
+            display: flex;
+            align-items: baseline;
+            line-height: 1;
+        }
+
+        #time-hours-mins {
+            font-size: 8rem;
+            font-weight: 300;
+            letter-spacing: -2px;
+        }
+
+        #time-seconds {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-left: 0.5rem;
+            opacity: 0.8;
+        }
+
+        #date-display {
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        #calendar-section {
+            width: 100%;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+        }
+
+        .calendar-day {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: transparent;
+            /* TRANSPARENT BG */
+            padding: 1rem;
+            border-radius: 4px;
+            height: 100%;
+        }
+
+        .day-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 4px;
+        }
+
+        .day-header .date-num {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-right: 0.5rem;
+            color: #fff;
+        }
+
+        .event-item {
+            background: rgba(60, 60, 60, 0.9);
+            padding: 0.8rem 1rem;
+            border-left: 4px solid #fff;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .event-time {
+            font-size: 0.75rem;
+            color: #aaa;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .event-title {
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        #rss-section {
+            position: absolute;
+            bottom: 20%;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 0;
+            text-align: center;
+            z-index: 5;
+        }
+
+        .rss-content {
+            max-width: 900px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        #rss-title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        #rss-snippet {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        #weather-footer {
+            position: absolute;
+            bottom: 5%;
+            left: 3rem;
+            width: calc(100% - 6rem);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.5rem;
+            margin-bottom: 0;
+        }
+
+        #weather-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            position: relative;
+        }
+
+        .weather-left-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        #current-weather {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #temp-current {
+            font-size: 5rem;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        #weather-icon-current {
+            font-size: 3rem;
+        }
+
+        .weather-meta {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        #forecast-grid {
+            display: flex;
+            gap: 4rem;
+            position: absolute;
+            left: 65%;
+            transform: translateX(-50%) scale(1.25);
+            transform-origin: center center;
+            margin-top: 0;
+        }
+
+        .forecast-item {
+            text-align: center;
+        }
+
+        .forecast-day {
+            display: block;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .forecast-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .forecast-temp {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        #progress-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+
+        #photo-progress-bar {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 1s linear;
+            box-shadow: 0 0 15px rgba(0, 209, 255, 0.7);
+        }
+
+        #photo-meta {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            transition: opacity 0.5s ease;
+        }
+
+        #debug-log {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #0f0;
+            font-family: monospace;
+            z-index: 10000;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 12px;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* --- CSS END --- */
+    </style>
+
+    <script src="photos.js"></script>
+    <script src="config.js"></script>
+    <script src="calendar_data.js?v=2"></script>
+</head>
+
+<body>
+    <!-- <div id="debug-log"></div> --> <!-- DEBUG LOG COMMENTED OUT -->
+    <div id="background-layer"></div>
+    <div id="overlay-layer"></div>
+
+    <div id="app">
+        <div class="top-section">
+            <div id="clock-container">
+                <div id="time-wrapper"><span id="time-hours-mins">00:00</span><span id="time-seconds">00</span></div>
+                <div id="date-display">Loading...</div>
+            </div>
+            <div id="calendar-section">
+                <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+        </div>
+
+        <div id="rss-section">
+            <div class="rss-content">
+                <h2 id="rss-title">Loading Feed...</h2>
+                <p id="rss-snippet">Please wait...</p>
+            </div>
+        </div>
+
+        <footer id="weather-footer">
+            <div id="weather-strip">
+                <div class="weather-left-group">
+                    <div class="weather-meta">
+                        <div id="weather-extra">
+                            <span style="display:inline-flex; align-items:center; gap:0.3rem;"><svg width="1em"
+                                    height="1em" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="#00BFFF" fill-opacity="0.3">
+                                    </path>
+                                </svg> <span id="humidity">--%</span></span>
+                            <span style="margin-left: 1rem; display:inline-flex; align-items:center; gap:0.3rem;"><svg
+                                    width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#B0C4DE"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2">
+                                    </path>
+                                </svg> <span id="wind">-- mph</span></span>
+                            <span style="margin-left: 1rem; display:inline-flex; align-items:center; gap:0.3rem;"
+                                id="sun-container"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none"
+                                    stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 18a5 5 0 0 0-10 0"></path>
+                                    <line x1="12" y1="2" x2="12" y2="9"></line>
+                                    <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                                    <line x1="1" y1="18" x2="3" y2="18"></line>
+                                    <line x1="21" y1="18" x2="23" y2="18"></line>
+                                    <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                                    <line x1="23" y1="22" x2="1" y2="22"></line>
+                                    <polyline points="8 6 12 2 16 6" fill="#FFD700" fill-opacity="0.3"></polyline>
+                                </svg> <span id="sun-time">--:--</span></span>
+                            <span style="margin-left: 1rem; display:inline-flex; align-items:center; gap:0.3rem;"
+                                id="sunset-container"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none"
+                                    stroke="#FF8C00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 18a5 5 0 0 0-10 0"></path>
+                                    <line x1="12" y1="9" x2="12" y2="2"></line>
+                                    <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                                    <line x1="1" y1="18" x2="3" y2="18"></line>
+                                    <line x1="21" y1="18" x2="23" y2="18"></line>
+                                    <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                                    <line x1="23" y1="22" x2="1" y2="22"></line>
+                                    <polyline points="16 5 12 9 8 5" fill="#FF8C00" fill-opacity="0.3"></polyline>
+                                </svg> <span id="sunset-time">--:--</span></span>
+                        </div>
+                    </div>
+                    <div id="current-weather">
+                        <div id="temp-current">--&deg;</div>
+                        <div id="weather-icon-current">
+                            <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#FFD700"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5" fill="#FFD700" fill-opacity="0.2"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div id="forecast-grid"></div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="progress-container">
+        <div id="photo-progress-bar"></div>
+    </div>
+
+    <div id="photo-meta" style="opacity: 0;">
+        <span id="photo-date">Loading...</span>
+    </div>
+
+    <script>
+        // --- JS START ---
+        // Debug Logger
+        // Capture original methods to avoid recursion
+        const originalConsoleLog = console.log;
+        const originalConsoleWarn = console.warn;
+        const originalConsoleError = console.error;
+
+        function debugLog(msg, isError) {
+            const d = document.getElementById("debug-log");
+            if (d) {
+                const line = document.createElement("div");
+                line.textContent = new Date().toISOString().split("T")[1] + " " + msg;
+                if (isError) line.style.color = "red";
+                d.appendChild(line);
+                d.scrollTop = d.scrollHeight;
+                d.style.display = "block";
+            }
+            // Use safe original methods
+            if (isError) {
+                if (originalConsoleError) originalConsoleError.call(console, msg);
+            } else {
+                if (originalConsoleLog) originalConsoleLog.call(console, msg);
+            }
+        }
+        window.console.log = (msg) => debugLog(msg, false);
+        window.console.warn = (msg) => debugLog("WARN: " + msg, true);
+        window.console.error = (msg) => debugLog("ERROR: " + msg, true);
+        window.onerror = function (msg, source, lineno, colno, error) {
+            debugLog("UNCAUGHT: " + msg + " @ " + lineno, true);
+        };
+
+        // Configuration Placeholder
+        let INJECTED_CONFIG = null;
+
+        // Calendar Data Placeholder
+        let CALENDAR_DATA = [];
+
+        // Global Configuration Defaults
+        let CONFIG = {
+            location: { lat: 47.6062, long: -122.3321 }, // Default Seattle
+            weatherRefreshInterval: 30 * 60 * 1000,
+            photoInterval: 30 * 1000,
+            rssRefreshInterval: 60 * 1000
+        };
+
+        // Main Init
+        document.addEventListener("DOMContentLoaded", () => {
+            // Load from globals if available
+            if (window.CONFIG_DATA) INJECTED_CONFIG = window.CONFIG_DATA;
+            if (window.CALENDAR_DATA_SOURCE) CALENDAR_DATA = window.CALENDAR_DATA_SOURCE;
+
+            console.log("Config loaded: " + !!INJECTED_CONFIG);
+            console.log("Calendar data loaded: " + CALENDAR_DATA.length);
+
+            applyInjectedConfig();
+
+            startClock();
+            startPhotos();
+            startRSS();
+            fetchWeather();
+            renderCalendar();
+
+            // Auto-Reload (Every 1 hour)
+            const reloadInterval = 60 * 60 * 1000;
+            console.log("Page will auto-reload in " + (reloadInterval / 1000 / 60) + " minutes.");
+            setTimeout(() => window.location.reload(), reloadInterval);
+        });
+
+        function applyInjectedConfig() {
+            if (typeof INJECTED_CONFIG === 'object' && INJECTED_CONFIG !== null) {
+                console.log("Using Injected Config");
+                // Merge Logic
+                if (INJECTED_CONFIG.weather && INJECTED_CONFIG.weather.location) {
+                    CONFIG.location = INJECTED_CONFIG.weather.location;
+                }
+                if (INJECTED_CONFIG.weather && INJECTED_CONFIG.weather.refreshInterval) {
+                    CONFIG.weatherRefreshInterval = INJECTED_CONFIG.weather.refreshInterval;
+                }
+                if (INJECTED_CONFIG.photos && INJECTED_CONFIG.photos.interval) {
+                    CONFIG.photoInterval = INJECTED_CONFIG.photos.interval;
+                }
+                if (INJECTED_CONFIG.rss && INJECTED_CONFIG.rss.refreshInterval) {
+                    CONFIG.rssRefreshInterval = INJECTED_CONFIG.rss.refreshInterval;
+                }
+                // Store full reference
+                CONFIG.full = INJECTED_CONFIG;
+            } else {
+                console.log("No Injected Config found, using defaults");
+            }
+        }
+
+        // --- Clock ---
+        function startClock() {
+            function update() {
+                const now = new Date();
+                const hoursMins = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+                const seconds = now.getSeconds().toString().padStart(2, '0');
+                const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+                const elTime = document.getElementById('time-hours-mins');
+                const elSec = document.getElementById('time-seconds');
+                const elDate = document.getElementById('date-display');
+
+                if (elTime) elTime.textContent = hoursMins;
+                if (elSec) elSec.textContent = seconds;
+                if (elDate) elDate.textContent = dateStr;
+
+                updateProgressBar();
+            }
+            setInterval(update, 1000);
+            update();
+        }
+
+        // --- Photos ---
+        let PHOTOS = [];
+        let currentPhotoIndex = 0;
+        let lastPhotoRotationTime = Date.now();
+        let photoIntervalId;
+
+        function startPhotos() {
+            loadPhotos();
+            if (photoIntervalId) clearInterval(photoIntervalId);
+            photoIntervalId = setInterval(rotateBackground, CONFIG.photoInterval || 120000);
+            rotateBackground();
+        }
+
+        async function loadPhotos() {
+            if (window.PHOTOS && Array.isArray(window.PHOTOS)) {
+                PHOTOS = window.PHOTOS;
+                // Shuffle logic
+                for (let i = PHOTOS.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [PHOTOS[i], PHOTOS[j]] = [PHOTOS[j], PHOTOS[i]];
+                }
+                console.log(`Loaded ${PHOTOS.length} photos from JS (Shuffled).`);
+                rotateBackground();
+            } else {
+                console.warn("window.PHOTOS not found or empty.");
+            }
+        }
+
+        function rotateBackground() {
+            const bgLayer = document.getElementById('background-layer');
+            const photoMeta = document.getElementById('photo-meta');
+            const photoDate = document.getElementById('photo-date');
+
+            if (!PHOTOS || PHOTOS.length === 0) return;
+
+            // Handle wrapping
+            if (currentPhotoIndex >= PHOTOS.length) currentPhotoIndex = 0;
+
+            let photoData = PHOTOS[currentPhotoIndex];
+            let url = photoData;
+            let date = '';
+
+            // Handle object structure {url: "...", date: "..."}
+            if (typeof photoData === 'object' && photoData !== null) {
+                url = photoData.url;
+                if (photoData.date) {
+                    date = photoData.date;
+                }
+            }
+
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+                if (bgLayer) bgLayer.style.backgroundImage = `url('${url}')`;
+
+                if (date && photoDate && photoMeta) {
+                    photoDate.textContent = date;
+                    photoMeta.style.opacity = 1;
+                } else if (photoMeta) {
+                    photoMeta.style.opacity = 0;
+                }
+
+                currentPhotoIndex++;
+                lastPhotoRotationTime = Date.now();
+            };
+            img.onerror = () => {
+                console.warn("Failed to load photo: " + url);
+                currentPhotoIndex++;
+            };
+        }
+
+        // --- RSS ---
+        let RSS_ITEMS = [];
+        let currentRssIndex = 0;
+
+        function startRSS() {
+            const elTitle = document.getElementById('rss-title');
+            const elSnippet = document.getElementById('rss-snippet');
+
+            async function fetchAllFeeds() {
+                if (!CONFIG.full || !CONFIG.full.rss || !CONFIG.full.rss.feeds) {
+                    console.log("No RSS feeds configured.");
+                    elTitle.textContent = "No Feeds";
+                    elSnippet.textContent = "Add feeds to config.js";
+                    return;
+                }
+
+                console.log("Fetching RSS feeds...");
+                // Use rss2json to convert RSS XML to JSON primarily to avoid CORS issues with local files
+                // and simplify parsing.
+                const apiBase = "https://api.rss2json.com/v1/api.json?rss_url=";
+                let allItems = [];
+
+                for (const feedUrl of CONFIG.full.rss.feeds) {
+                    try {
+                        const res = await fetch(apiBase + encodeURIComponent(feedUrl));
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.status === 'ok' && data.items) {
+                                // Add source title to items
+                                data.items.forEach(item => {
+                                    item.sourceTitle = data.feed.title;
+                                    allItems.push(item);
+                                });
+                            }
+                        } else {
+                            console.warn("Failed to fetch RSS feed: " + feedUrl);
+                        }
+                    } catch (e) {
+                        console.error("RSS Fetch Error: " + e.message);
+                    }
+                }
+
+                if (allItems.length > 0) {
+                    // Shuffle items
+                    for (let i = allItems.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [allItems[i], allItems[j]] = [allItems[j], allItems[i]];
+                    }
+                    RSS_ITEMS = allItems;
+                    console.log(`Loaded ${RSS_ITEMS.length} RSS items.`);
+                    updateDisplay();
+                } else {
+                    console.warn("No RSS items found.");
+                }
+            }
+
+            function updateDisplay() {
+                if (RSS_ITEMS.length === 0) return;
+
+                if (currentRssIndex >= RSS_ITEMS.length) currentRssIndex = 0;
+                const item = RSS_ITEMS[currentRssIndex];
+
+                if (elTitle) elTitle.textContent = item.title;
+                if (elSnippet) elSnippet.textContent = item.sourceTitle + " - " + new Date().toLocaleTimeString();
+
+                currentRssIndex++;
+            }
+
+            // Initial Fetch
+            fetchAllFeeds();
+
+            // Fetch new data every 30 mins
+            setInterval(fetchAllFeeds, 30 * 60 * 1000);
+
+            // Cycle display every X seconds (configured in config.js)
+            setInterval(updateDisplay, CONFIG.rssRefreshInterval || 20000);
+        }
+
+        // --- Weather ---
+        function getWeatherIconSVG(code) {
+            const sun = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5" fill="#FFD700" fill-opacity="0.2"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+            const cloud = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#D3D3D3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" fill="#D3D3D3" fill-opacity="0.2"></path></svg>';
+            const fog = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#B0C4DE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>';
+            const rain = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="13" x2="16" y2="21" stroke="#00BFFF"></line><line x1="8" y1="13" x2="8" y2="21" stroke="#00BFFF"></line><line x1="12" y1="15" x2="12" y2="23" stroke="#00BFFF"></line><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" stroke="#D3D3D3" fill="#D3D3D3" fill-opacity="0.2"></path></svg>';
+            const snow = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25" stroke="#FFFFFF" fill="#FFFFFF" fill-opacity="0.2"></path><g stroke="#E0FFFF"><line x1="8" y1="16" x2="8.01" y2="16"></line><line x1="8" y1="20" x2="8.01" y2="20"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="12" y1="22" x2="12.01" y2="22"></line><line x1="16" y1="16" x2="16.01" y2="16"></line><line x1="16" y1="20" x2="16.01" y2="20"></line></g></svg>';
+            const storm = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9" stroke="#A9A9A9" fill="#A9A9A9" fill-opacity="0.2"></path><polyline points="13 11 9 17 15 17 11 23" stroke="#FFD700" fill="#FFD700" fill-opacity="0.6"></polyline></svg>';
+
+            if (code > 0 && code <= 3) return cloud;
+            if (code >= 45 && code <= 48) return fog;
+            if (code >= 51 && code <= 67) return rain;
+            if (code >= 71 && code <= 77) return snow;
+            if (code >= 80) return storm;
+            return sun;
+        }
+
+        async function fetchWeather() {
+            try {
+                // Check if location is configured
+                if (!CONFIG.location || !CONFIG.location.lat) {
+                    console.log("No weather location configured.");
+                    return;
+                }
+
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.location.lat}&longitude=${CONFIG.location.long}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`);
+                if (!res.ok) throw new Error(res.status);
+                const data = await res.json();
+
+                const cur = data.current;
+                const elTemp = document.getElementById('temp-current');
+                const elHum = document.getElementById('humidity');
+                const elWind = document.getElementById('wind');
+                const elCurIcon = document.getElementById('weather-icon-current');
+
+                if (elTemp) elTemp.textContent = Math.round(cur.temperature_2m) + '\u00B0';
+                if (elHum) elHum.textContent = cur.relative_humidity_2m + '%';
+                if (elWind) elWind.textContent = Math.round(cur.wind_speed_10m) + ' mph';
+                if (elCurIcon && cur.weather_code !== undefined) {
+                    elCurIcon.innerHTML = getWeatherIconSVG(cur.weather_code);
+                }
+
+                if (data.daily && data.daily.sunrise) {
+                    const sun = new Date(data.daily.sunrise[0]);
+                    const elSun = document.getElementById('sun-time');
+                    if (elSun) elSun.textContent = sun.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+                if (data.daily && data.daily.sunset) {
+                    const sunsetDate = new Date(data.daily.sunset[0]);
+                    const elSunset = document.getElementById('sunset-time');
+                    if (elSunset) elSunset.textContent = sunsetDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+
+                let html = '';
+                if (data.daily && data.daily.time) {
+                    for (let i = 1; i <= 5; i++) {
+                        const d = new Date(data.daily.time[i]);
+                        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+                        const maxTemp = Math.round(data.daily.temperature_2m_max[i]);
+                        const minTemp = Math.round(data.daily.temperature_2m_min[i]);
+                        const precip = data.daily.precipitation_probability_max[i];
+
+                        let weatherIcon = getWeatherIconSVG(data.daily.weather_code[i]);
+
+                        html += `
+                            <div class="forecast-item">
+                                <span class="forecast-day">${dayName}</span>
+                                <span class="forecast-icon">${weatherIcon}</span>
+                                <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 2px; display:flex; align-items:center; justify-content:center; gap:0.2rem;">
+                                    <svg width="0.8em" height="0.8em" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="#00BFFF" fill-opacity="0.3"></path></svg>
+                                    ${precip}%
+                                </div>
+                                <span class="forecast-temp">${maxTemp}&deg; / <span style="opacity:0.7">${minTemp}&deg;</span></span>
+                            </div>
+                        `;
+                    }
+                }
+                const elGrid = document.getElementById('forecast-grid');
+                if (elGrid) elGrid.innerHTML = html;
+
+            } catch (e) {
+                console.error("Weather error: " + e.message);
+                const elTemp = document.getElementById('temp-current');
+                if (elTemp) elTemp.textContent = '--';
+            }
+        }
+
+        // --- Calendar ---
+        function getNext5Days() {
+            if (typeof CALENDAR_DATA !== 'undefined' && CALENDAR_DATA.length > 0) {
+                const now = new Date();
+                const todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0');
+
+                let futureDays = CALENDAR_DATA.filter(day => {
+                    return day.dateStr && day.dateStr >= todayStr;
+                });
+
+                futureDays.forEach(day => {
+                    if (day.dateStr === todayStr) {
+                        day.dayLabel = "Today";
+                    }
+                });
+
+                if (futureDays.length > 0) {
+                    return futureDays.slice(0, 5);
+                } else {
+                    return CALENDAR_DATA.slice(0, 5);
+                }
+            }
+            return [];
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            if (grid) {
+                const days = getNext5Days();
+                grid.innerHTML = days.map(day => `
+                    <div class="calendar-day">
+                        <div class="day-header">
+                            <span class="date-num">${day.dayNum}</span>
+                            <span class="day-label">${day.dayLabel}</span>
+                        </div>
+                        <div class="events-list">
+                            ${(day.events && day.events.length > 0) ? day.events.map(ev => `
+                                <div class="event-item" style="background: transparent; font-weight: 700; font-size: 1.3rem; color: ${ev.color || '#fff'}; border-left-color: ${ev.color || '#fff'}; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">
+                                    <span class="event-time">${ev.time}</span>
+                                    <div class="event-title">${ev.title}</div>
+                                </div>
+                            `).join('') : '<div style="font-size:0.8rem; color:#666; padding:0.5rem;">No Events</div>'}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateProgressBar() {
+            const bar = document.getElementById('photo-progress-bar');
+            if (bar) {
+                const elapsed = Date.now() - lastPhotoRotationTime;
+                const interval = CONFIG.photoInterval || 60000;
+                const pct = Math.min((elapsed / interval) * 100, 100);
+                bar.style.width = pct + '%';
+            }
+        }
+        // --- JS END ---
+    </script>
+</body>
+
+</html>
